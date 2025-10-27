@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: mongo_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - elimu-network
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: elimu_server
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/elimu
+      - NODE_ENV=development
+    depends_on:
+      - mongo
+    networks:
+      - elimu-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: elimu_client
+    ports:
+      - "3000:3000"
+    networks:
+      - elimu-network
+
+volumes:
+  mongo_data:
+
+networks:
+  elimu-network:
